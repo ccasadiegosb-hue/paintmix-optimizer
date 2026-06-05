@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model BaseColor {
+  id        String   @id @default(cuid())
+  name      String
+  hex       String
+  red       Int
+  green     Int
+  blue      Int
+  density   Float
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  items     MixRecipeItem[]
+}
+
+model MixRecipe {
+  id           String   @id @default(cuid())
+  name         String?
+  targetHex    String
+  targetR      Int
+  targetG      Int
+  targetB      Int
+  volumeMl     Float
+  weightG      Float
+  safetyMargin Float    @default(0.05)
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  items        MixRecipeItem[]
+}
+
+model MixRecipeItem {
+  id          String    @id @default(cuid())
+  recipeId    String
+  baseColorId String
+  grams       Float
+  percentage  Float
+  baseColor   BaseColor @relation(fields: [baseColorId], references: [id])
+  recipe      MixRecipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
